@@ -1,15 +1,11 @@
 
-import { guides } from "@/lib/guides";
+import { getAllGuides } from "@/lib/file-guides";
 import DocsLayout from "@/components/DocsLayout";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-export function generateStaticParams() {
-  return guides.map((guide) => ({
-    slug: guide.slug
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export default async function GuidePage({
   params
@@ -17,9 +13,9 @@ export default async function GuidePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const index = guides.findIndex(
-    (guide) => guide.slug === slug
-  );
+  const guides = await getAllGuides();
+
+  const index = guides.findIndex((g) => g.slug === slug);
 
   if (index === -1) notFound();
 
@@ -31,20 +27,14 @@ export default async function GuidePage({
     <DocsLayout>
       <div className="mb-10">
         <div className="mb-5 text-sm text-[var(--muted)]">
-          <Link href="/guides" className="hover:text-white">
-            Guides
-          </Link>
-          {" / "}
-          {guide.category}
+          <Link href="/guides">Guides</Link> / {guide.category}
         </div>
 
         <p className="mb-3 text-xs uppercase tracking-wider text-[var(--accent)]">
           {guide.category}
         </p>
 
-        <h1 className="text-4xl font-bold tracking-tight">
-          {guide.title}
-        </h1>
+        <h1 className="text-4xl font-bold">{guide.title}</h1>
 
         <p className="mt-4 text-lg leading-7 text-[var(--muted)]">
           {guide.description}
@@ -58,41 +48,29 @@ export default async function GuidePage({
               {section.heading}
             </h2>
 
-            <p className="leading-8 text-[var(--muted)]">
+            <div className="whitespace-pre-wrap leading-8 text-[var(--muted)]">
               {section.content}
-            </p>
+            </div>
           </section>
         ))}
       </div>
 
       <div className="mt-16 grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-6">
         {previous ? (
-          <Link
-            href={`/guides/${previous.slug}`}
-            className="rounded-lg border border-[var(--border)] p-4 hover:bg-[var(--surface)]"
-          >
+          <Link href={`/guides/${previous.slug}`} className="rounded-lg border border-[var(--border)] p-4">
             <span className="flex items-center gap-2 text-xs text-[var(--muted)]">
-              <ArrowLeft size={14} />
-              Previous
+              <ArrowLeft size={14}/> Previous
             </span>
-            <span className="mt-2 block text-sm font-semibold">
-              {previous.title}
-            </span>
+            <span className="mt-2 block text-sm font-semibold">{previous.title}</span>
           </Link>
         ) : <div />}
 
         {next ? (
-          <Link
-            href={`/guides/${next.slug}`}
-            className="rounded-lg border border-[var(--border)] p-4 text-right hover:bg-[var(--surface)]"
-          >
+          <Link href={`/guides/${next.slug}`} className="rounded-lg border border-[var(--border)] p-4 text-right">
             <span className="flex items-center justify-end gap-2 text-xs text-[var(--muted)]">
-              Next
-              <ArrowRight size={14} />
+              Next <ArrowRight size={14}/>
             </span>
-            <span className="mt-2 block text-sm font-semibold">
-              {next.title}
-            </span>
+            <span className="mt-2 block text-sm font-semibold">{next.title}</span>
           </Link>
         ) : <div />}
       </div>
