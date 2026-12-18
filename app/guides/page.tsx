@@ -1,22 +1,23 @@
 
 import Link from "next/link";
 import DocsLayout from "@/components/DocsLayout";
-import { guides } from "@/lib/guides";
+import { getAllGuides } from "@/lib/file-guides";
 import { ArrowRight } from "lucide-react";
 
-export default function GuidesPage() {
+export const dynamic = "force-dynamic";
+
+export default async function GuidesPage() {
+  const guides = await getAllGuides();
+
   return (
     <DocsLayout>
       <div className="mb-10">
         <p className="mb-3 text-sm text-[var(--accent)]">
           DOCUMENTATION
         </p>
-        <h1 className="text-4xl font-bold">
-          Guides
-        </h1>
+        <h1 className="text-4xl font-bold">Guides</h1>
         <p className="mt-4 leading-7 text-[var(--muted)]">
-          Browse tutorials, documentation and helpful
-          resources for your Chromebook.
+          Browse tutorials, documentation and helpful resources.
         </p>
       </div>
 
@@ -32,13 +33,8 @@ export default function GuidesPage() {
             </div>
 
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">
-                {guide.title}
-              </h2>
-              <ArrowRight
-                size={17}
-                className="text-[var(--muted)] group-hover:text-[var(--accent)]"
-              />
+              <h2 className="font-semibold">{guide.title}</h2>
+              <ArrowRight size={17} />
             </div>
 
             <p className="mt-2 text-sm text-[var(--muted)]">
